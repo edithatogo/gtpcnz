@@ -6,15 +6,15 @@ import sys
 from pathlib import Path
 
 from models.primarycare_model.calibration.public_policy_shock_plausibility import (
+    OBSERVED_DELTA_TOLERANCE,
     REQUIRED_NUMERIC_COMPARISON_COLUMNS,
     NumericComparisonContract,
+    NumericComparisonReadiness,
+    _direction_from_delta,
     _numeric_comparison_contract,
     _numeric_comparison_readiness,
-    OBSERVED_DELTA_TOLERANCE,
     _numeric_value,
     _required_text,
-    _direction_from_delta,
-    NumericComparisonReadiness,
     build_public_policy_shock_evidence,
     main,
     policy_shock_gate_blockers,
@@ -254,8 +254,8 @@ def test_numeric_comparison_readiness_missing_artifact() -> None:
     assert readiness.status == "artifact_missing"
 
 def test_numeric_comparison_readiness_no_rows() -> None:
-    import tempfile
     import csv
+    import tempfile
     with tempfile.NamedTemporaryFile(mode="w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=REQUIRED_NUMERIC_COMPARISON_COLUMNS)
         writer.writeheader()
@@ -271,10 +271,10 @@ def test_numeric_comparison_readiness_no_rows() -> None:
         assert any("No numeric comparison rows found" in issue for issue in readiness.issues)
 
 def test_numeric_comparison_readiness_all_validation_issues() -> None:
-    import tempfile
     import csv
+    import tempfile
     with tempfile.NamedTemporaryFile(mode="w", newline="") as f:
-        fields = REQUIRED_NUMERIC_COMPARISON_COLUMNS + ("shock_id", "source_row_index", "source_column_label", "claim_boundary", "source_table_index_pre", "source_table_index_post", "metric_id", "pre_period", "post_period", "pre_value", "post_value", "observed_delta", "observed_direction", "modelled_direction", "comparison_result")
+        fields = (*REQUIRED_NUMERIC_COMPARISON_COLUMNS, "shock_id", "source_row_index", "source_column_label", "claim_boundary", "source_table_index_pre", "source_table_index_post", "metric_id", "pre_period", "post_period", "pre_value", "post_value", "observed_delta", "observed_direction", "modelled_direction", "comparison_result")
         writer = csv.DictWriter(f, fieldnames=fields)
         writer.writeheader()
 
