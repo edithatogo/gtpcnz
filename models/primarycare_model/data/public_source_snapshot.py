@@ -44,10 +44,17 @@ def _lists_to_tuples(obj: Any) -> Any:
     return obj
 
 
-@functools.cache
-def load_public_sources() -> tuple[PublicSource, ...]:
-    payload = yaml.safe_load((PUBLIC_REGISTRY / "sources.public.v1.yaml").read_text(encoding="utf-8"))
+@functools.lru_cache(maxsize=1)
+def _parse_public_sources(registry_text: str) -> tuple[PublicSource, ...]:
+    """Reuse validated immutable records only while the registry content matches."""
+
+    payload = yaml.safe_load(registry_text)
     return TypeAdapter(tuple[PublicSource, ...]).validate_python(_lists_to_tuples(payload["sources"]))
+
+
+def load_public_sources() -> tuple[PublicSource, ...]:
+    registry_text = (PUBLIC_REGISTRY / "sources.public.v1.yaml").read_text(encoding="utf-8")
+    return _parse_public_sources(registry_text)
 
 
 def build_snapshot(snapshot_id: str = "public-snapshot-v1") -> PublicSourceSnapshot:
