@@ -1,0 +1,84 @@
+name: Inbox dependency qualification
+on:
+  push:
+    branches: [fix/inbox-dependency-audit-20261217]
+permissions:
+  contents: read
+concurrency:
+  group: inbox-dependency-qualification
+  cancel-in-progress: true
+jobs:
+  dependency-qualification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.11'
+          enable-cache: true
+      - uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.1
+          run-install: false
+          cache: false
+      - name: Generate native lockfiles
+        run: |
+          uv lock --upgrade-package filelock==4.3.0
+          pixi update filelock virtualenv --no-install
+          uv lock --check
+      - name: Install exact quality environment
+        run: uv sync --locked --all-groups
+      - name: Audit and check dashboard
+        run: |
+          uv run --locked pip-audit
+          uv run --locked pytest -q models/tests/test_dash_app.py models/tests/test_dashboard_service.py
+          uv run --locked python - <<'PY'
+          import importlib.util
+          import json
+          assert importlib.util.find_spec("orjson") is None
+          from dash_app import app
+          from plotly.io import to_json
+          client = app.server.test_client()
+          for route in ("/_dash-layout", "/_dash-dependencies"):
+              response = client.get(route)
+              assert response.status_code == 200
+              assert response.is_json
+          for figure in app.update_comparison(["F0", "F4"], [])[:2]:
+              assert json.loads(to_json(figure))["data"]
+          print("JSON fallback and real dashboard routes passed")
+          PY
+      - name: Export exact generated candidates
+        if: always()
+        run: |
+          git diff --stat -- uv.lock pixi.lock
+          python - <<'PY'
+          import base64
+          import hashlib
+          import json
+          import pathlib
+          import tomllib
+          lock = tomllib.loads(pathlib.Path("uv.lock").read_text())
+          print("LOCK_VERSIONS", json.dumps({
+              p["name"]: p["version"] for p in lock["package"]
+              if p["name"] in {"filelock", "orjson", "defusedxml", "virtualenv"}
+          }, sort_keys=True))
+          for name in ("uv.lock", "pixi.lock"):
+              raw = pathlib.Path(name).read_bytes()
+              git_hash = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+              print(f"LOCKFILE_START:{name}:{git_hash}:{len(raw)}")
+              encoded = base64.b64encode(raw).decode()
+              for offset in range(0, len(encoded), 6000):
+                  print(f"LOCKFILE_DATA:{name}:" + encoded[offset:offset + 6000])
+              print(f"LOCKFILE_END:{name}")
+          PY
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: inbox-generated-locks
+          path: |
+            uv.lock
+            pixi.lock
+          retention-days: 7
