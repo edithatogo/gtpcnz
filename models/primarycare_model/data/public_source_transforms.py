@@ -11,6 +11,8 @@ import zipfile
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
+from xml.etree.ElementTree import Element
+
 from defusedxml import ElementTree
 
 from models.primarycare_model.contracts.public_sources import PublicSourceRetrievalPlan
@@ -462,7 +464,7 @@ def _column_index(column: str) -> int:
     return index
 
 
-def _cell_value(cell: ElementTree.Element, shared_strings: list[str]) -> str:
+def _cell_value(cell: Element, shared_strings: list[str]) -> str:
     value = cell.find("main:v", XLSX_NS)
     if value is None or value.text is None:
         return ""
