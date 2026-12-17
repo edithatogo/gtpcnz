@@ -18,3 +18,10 @@
 - [x] Resolve Streamlit AppTest entrypoints from the repository root so the upgraded runtime locates both applications correctly.
 - [x] Verify the frozen Python 3.11 environment, full test suite, static checks and dependency audit; record evidence in `maintenance-2026-11-13.md` (346 tests passed; dependency audit reported no known vulnerabilities).
 - [ ] Observe passing required GitHub checks, merge the remediation PR and verify its feature branch is pruned.
+
+## Inbox and dependency maintenance — 17 December 2026
+
+- [x] Review the waiting pull requests and combine their useful changes on the current base, preserving the source branches.
+- [x] Repair the cache, comparison reuse and test/check blockers; record focused test results and source-head comparisons in `maintenance-2026-12-17.md`.
+- [x] Regenerate the uv and Pixi locks and audit both resolved graphs without advisory exclusions.
+- [~] Qualify the integration through the required hosted checks. After merge, verify the retained changes in main before closing superseded pull requests.
