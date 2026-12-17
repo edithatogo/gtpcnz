@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import hashlib
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -43,9 +44,17 @@ def _lists_to_tuples(obj: Any) -> Any:
     return obj
 
 
-def load_public_sources() -> tuple[PublicSource, ...]:
-    payload = yaml.safe_load((PUBLIC_REGISTRY / "sources.public.v1.yaml").read_text(encoding="utf-8"))
+@functools.lru_cache(maxsize=1)
+def _parse_public_sources(registry_text: str) -> tuple[PublicSource, ...]:
+    """Reuse validated immutable records only while the registry content matches."""
+
+    payload = yaml.safe_load(registry_text)
     return TypeAdapter(tuple[PublicSource, ...]).validate_python(_lists_to_tuples(payload["sources"]))
+
+
+def load_public_sources() -> tuple[PublicSource, ...]:
+    registry_text = (PUBLIC_REGISTRY / "sources.public.v1.yaml").read_text(encoding="utf-8")
+    return _parse_public_sources(registry_text)
 
 
 def build_snapshot(snapshot_id: str = "public-snapshot-v1") -> PublicSourceSnapshot:
@@ -115,7 +124,9 @@ def verify_public_source_readiness(
         if verify_licences and source.licence_status not in ALLOWED_LICENCE_STATUSES:
             issues.append(f"{source.source_id}: licence_status {source.licence_status!r} is not allowed")
         if verify_files and not raw_files:
-            issues.append(f"{source.source_id}: no raw public source files under {source_raw_dir(source.source_id).relative_to(ROOT)}")
+            issues.append(
+                f"{source.source_id}: no raw public source files under {source_raw_dir(source.source_id).relative_to(ROOT)}"
+            )
         if verify_checksums:
             if source.checksum == "pending-download":
                 issues.append(f"{source.source_id}: checksum is pending-download")
