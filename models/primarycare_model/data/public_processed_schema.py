@@ -7,6 +7,7 @@ import functools
 import math
 import sys
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -103,6 +104,12 @@ def _coerce_value(value: str, data_type: str) -> bool:
         except ValueError:
             return False
         return math.isfinite(parsed)
+    if data_type == "date":
+        try:
+            datetime.strptime(value.strip(), "%Y-%m-%d").date()
+            return True
+        except ValueError as e:
+            raise ValueError(f"Invalid ISO date format: {value}") from e
     return False
 
 
