@@ -21,11 +21,7 @@ from models.primarycare_model.data.public_source_snapshot import ROOT
 HoldoutComparisonStatus = Literal["passed", "comparison_failed"]
 
 PHO_ACCESS_NUMERIC = (
-    ROOT
-    / "data"
-    / "public_processed"
-    / "src_hnz_pho_access_timeseries"
-    / "pho_access_numeric_extract.csv"
+    ROOT / "data" / "public_processed" / "src_hnz_pho_access_timeseries" / "pho_access_numeric_extract.csv"
 )
 
 
@@ -240,9 +236,7 @@ def _period_persistence_comparison_for_rows(
         claim_status="calibration_readiness_only",
         interpretation_note=interpretation_note,
         next_data_model_requirement=(
-            _next_data_model_requirement(gate_id, validation_family)
-            if failed_observations
-            else passed_requirement
+            _next_data_model_requirement(gate_id, validation_family) if failed_observations else passed_requirement
         ),
     )
 
@@ -274,9 +268,7 @@ def build_public_holdout_comparisons() -> tuple[PublicHoldoutComparison, ...]:
         )
 
     subgroup_rows = tuple(
-        row
-        for row in rows
-        if row["stratifier"] in {"ethnicity", "deprivation"} and row["group"] != "Total"
+        row for row in rows if row["stratifier"] in {"ethnicity", "deprivation"} and row["group"] != "Total"
     )
     for stratifier, group in sorted({(row["stratifier"], row["group"]) for row in subgroup_rows}):
         group_rows = tuple(row for row in subgroup_rows if row["stratifier"] == stratifier and row["group"] == group)
@@ -316,9 +308,11 @@ def _ascii_safe(value: str) -> str:
     return normalized.encode("ascii", errors="ignore").decode("ascii")
 
 
-def holdout_gate_blockers(gate_id: str) -> tuple[str, ...]:
+def holdout_gate_blockers(
+    gate_id: str, comparisons: tuple[PublicHoldoutComparison, ...] | None = None
+) -> tuple[str, ...]:
     blockers = []
-    for comparison in build_public_holdout_comparisons():
+    for comparison in (comparisons if comparisons is not None else build_public_holdout_comparisons()):
         if comparison.gate_id != gate_id or comparison.status == "passed":
             continue
         failed_groups = ", ".join(_ascii_safe(group) for group in comparison.failing_groups[:5])
@@ -334,10 +328,12 @@ def holdout_gate_blockers(gate_id: str) -> tuple[str, ...]:
     return tuple(blockers)
 
 
-def public_holdout_comparisons_as_json() -> str:
+def public_holdout_comparisons_as_json(comparisons: tuple[PublicHoldoutComparison, ...] | None = None) -> str:
+    if comparisons is None:
+        comparisons = build_public_holdout_comparisons()
     payload = {
         "claim_boundary": "benchmark comparison only; public_benchmark/calibration_readiness_only until holdout gates pass",
-        "rows": [row.to_json_dict() for row in build_public_holdout_comparisons()],
+        "rows": [row.to_json_dict() for row in comparisons],
     }
     return json.dumps(payload, indent=2)
 
@@ -350,7 +346,7 @@ def main(argv: list[str] | None = None) -> int:
 
     comparisons = build_public_holdout_comparisons()
     if args.json:
-        print(public_holdout_comparisons_as_json())
+        print(public_holdout_comparisons_as_json(comparisons=comparisons))
     else:
         for comparison in comparisons:
             print(
@@ -362,7 +358,10 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     if args.require_pass and any(comparison.status != "passed" for comparison in comparisons):
-        print("\n".join(holdout_gate_blockers("CAL-G-003") + holdout_gate_blockers("CAL-G-004")), file=sys.stderr)
+        blockers = holdout_gate_blockers("CAL-G-003", comparisons=comparisons) + holdout_gate_blockers(
+            "CAL-G-004", comparisons=comparisons
+        )
+        print("\n".join(blockers), file=sys.stderr)
         return 1
     return 0
 
