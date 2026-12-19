@@ -16,7 +16,7 @@ dependencies = [
     "jupyter",
     "pyyaml",
     "pydantic>=2,<3",
-    "dash>=3,<4",
+    "dash>=3,<5",
     "gunicorn>=23,<24",
     "defusedxml>=0.7.1,<0.8",
 ]
