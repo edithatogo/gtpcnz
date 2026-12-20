@@ -190,7 +190,11 @@ def test_summarise_reference_results():
     assert list(summary["rank_by_hybrid_viability"]) == sorted(summary["rank_by_hybrid_viability"])
 
 def test_normalized_slider_value_zero_span(monkeypatch):
-    from models.primarycare_model.scenario_service import _normalized_slider_value, EducationalLeverDefinition, EDUCATIONAL_LEVER_DEFINITION_MAP
+    from models.primarycare_model.scenario_service import (
+        EDUCATIONAL_LEVER_DEFINITION_MAP,
+        EducationalLeverDefinition,
+        _normalized_slider_value,
+    )
 
     mock_def = EducationalLeverDefinition(
         field_name="mock_lever",
