@@ -1,7 +1,11 @@
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
-APP_PATH = "models/primarycare_model/app.py"
-DEPLOYMENT_ENTRYPOINT = "streamlit_app.py"
+ROOT = Path(__file__).resolve().parents[2]
+APP_PATH = str(ROOT / "models" / "primarycare_model" / "app.py")
+DEPLOYMENT_ENTRYPOINT = str(ROOT / "streamlit_app.py")
+
 
 def test_app_smoke():
     """Basic smoke test to ensure the app can be initialized."""
@@ -15,6 +19,7 @@ def test_deployment_entrypoint_smoke():
     at = AppTest.from_file(DEPLOYMENT_ENTRYPOINT, default_timeout=90)
     at.run()
     assert not at.exception
+
 
 def test_app_sliders_exist():
     """Verify that the expected sliders are present in the sidebar."""
@@ -36,6 +41,7 @@ def test_app_sliders_exist():
     slider_labels = [s.label for s in at.sidebar.slider]
     assert expected_labels.issubset(set(slider_labels))
 
+
 def test_app_reactive_logic():
     """Verify that changing a slider updates the internal state."""
     at = AppTest.from_file(APP_PATH, default_timeout=90)
@@ -46,10 +52,10 @@ def test_app_reactive_logic():
 
     assert not at.exception
 
+
 def test_app_expander_exists():
     """Verify the educational section is present."""
     at = AppTest.from_file(APP_PATH, default_timeout=90)
     at.run()
     assert len(at.expander) > 0
     assert "Learn the big words" in at.expander[0].label
-
