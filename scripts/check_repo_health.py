@@ -144,7 +144,7 @@ def check_ci() -> tuple[bool, str]:
         ".github/workflows/ci.yml",
         ".github/workflows/pages.yml",
         ".github/workflows/dependency-canary.yml",
-        ".github/dependabot.yml",
+        "renovate.json",
     ]
     missing = [path for path in required if not exists(path)]
     if missing:

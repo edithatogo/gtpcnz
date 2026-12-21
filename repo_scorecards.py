@@ -51,7 +51,6 @@ def bleeding_edge_scorecard() -> dict[str, object]:
             ".github/workflows/pages.yml",
             _exists(".github/workflows/pages.yml"),
         ),
-        ("dependabot", "Automated dependency maintenance", ".github/dependabot.yml", _exists(".github/dependabot.yml")),
         (
             "renovate",
             "Renovate dependency maintenance",
