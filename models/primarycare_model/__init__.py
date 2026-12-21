@@ -10,7 +10,6 @@ __all__ = [
     "data_layer",
     "diffusion",
     "gnn_pathways",
-    "gnn_pathways",
     "ipc",
     "jax_mc",
     "mpc",
