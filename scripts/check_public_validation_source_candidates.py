@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from models.primarycare_model.data.public_validation_sources import verify_public_validation_source_candidates  # noqa: E402, I001
+from models.primarycare_model.data.public_validation_sources import verify_public_validation_source_candidates  # noqa: E402
 
 
 def main() -> int:
