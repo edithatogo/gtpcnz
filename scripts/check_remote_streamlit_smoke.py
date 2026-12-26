@@ -75,6 +75,10 @@ def run_remote_smoke(url: str, settle_seconds: int, timeout_seconds: int) -> Smo
             )
             page.goto(url, wait_until="domcontentloaded", timeout=timeout_seconds * 1000)
             page.wait_for_timeout(settle_seconds * 1000)
+            wake = page.get_by_role("button", name="Yes, get this app back up!", exact=True)
+            if wake.is_visible():
+                wake.click(timeout=timeout_seconds * 1000)
+                page.wait_for_timeout(settle_seconds * 1000)
             body_text = page.locator("body").inner_text(timeout=timeout_seconds * 1000)
             frame_text = collect_frame_text(page, timeout_seconds)
             title = page.title()
