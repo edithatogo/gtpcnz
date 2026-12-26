@@ -19,6 +19,14 @@
 - [x] Verify the frozen Python 3.11 environment, full test suite, static checks and dependency audit; record evidence in `maintenance-2026-11-13.md` (346 tests passed; dependency audit reported no known vulnerabilities).
 - [ ] Observe passing required GitHub checks, merge the remediation PR and verify its feature branch is pruned.
 
+## Conflict observer follow-up — 26 December 2026
+
+- [~] Restore the read-only conflict check for [issue 147](https://github.com/edithatogo/gtpcnz/issues/147)
+  using completion of `CI`. Keep scheduled, manual and default-branch checks
+  in place. No change to calibration, publishing or branch protection.
+- [ ] Confirm a hosted check on the candidate and verify both default-branch
+  and CI completion runs after integration.
+
 ## Inbox and dependency maintenance — 17 December 2026
 
 - [x] Review the waiting pull requests and combine their useful changes on the current base, preserving the source branches.
