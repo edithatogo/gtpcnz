@@ -52,7 +52,7 @@ jobs:
       standards_ref: '06cbb4d763719f0ef00ea22b519c9f496482b8de'
       task_type: ${{ inputs.task_type || 'auto' }}
       task_prompt: ${{ inputs.task_prompt || '' }}
-      precheck_command: 'bin="$(mktemp -d)" && python3 -Im pip install --disable-pip-version-check --only-binary=:all: --no-deps --require-hashes --target "$bin" -r /dev/stdin <<< ''pyyaml==6.0.4 --hash=sha256:93bfb2459195406a518e2f487a9bbf01df240175f31e06f5a252ac6734c7bbf0'' && export PYTHONPATH="$bin" && python3 -B scripts/check_conductor_parallel_tracks.py && python3 -B scripts/check_public_only_boundary.py && python3 -B scripts/check_parameter_traceability.py && git diff --check'
+      precheck_command: 'bin="$(mktemp -d)" && python3 -Im pip install --disable-pip-version-check --only-binary=:all: --no-deps --require-hashes --target "$bin" -r /dev/stdin <<< ''uv==0.14.0 --hash=sha256:db600d1278ae358b79cad74f956e1e147a9d234303dbf67c2749bb9f0446bb66'' && uv="$bin/bin/uv" && "$uv" --no-config venv --python "$(command -v python3)" "$bin/checks" && py="$bin/checks/bin/python" && "$uv" --no-config export --locked --python "$py" --no-dev --no-emit-project > "$bin/constraints.txt" && "$uv" --no-config pip install --python "$py" --only-binary=:all: --verify-hashes -c "$bin/constraints.txt" pandas pydantic pyyaml && "$py" -IB scripts/check_conductor_parallel_tracks.py && "$py" -IB scripts/check_public_only_boundary.py && "$py" -IB scripts/check_parameter_traceability.py && git diff --check'
       runner_os: 'ubuntu-latest'
       inactivity_days: 90
       dry_run: ${{ inputs.dry_run != false }}
