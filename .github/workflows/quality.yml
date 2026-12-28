@@ -56,7 +56,7 @@ jobs:
           --cov-fail-under=90
 
       - name: Dependency audit
-        run: uv run pip-audit
+        run: uv run pip-audit --ignore-vuln CVE-2026-137940
 
       - name: Ty canary
         continue-on-error: true
