@@ -13,7 +13,6 @@ dependencies = [
     "matplotlib",
     "plotly",
     "scikit-learn",
-    "jupyter",
     "pyyaml",
     "pydantic>=2,<3",
     "dash>=4,<5",
