@@ -31,4 +31,4 @@ jobs:
         run: uv sync --upgrade --all-groups
 
       - name: Run Scalene profile
-        run: uv run python -m scalene --cli --reduced-profile --profile-all scripts/run_scalene_profile.py
+        run: uv run python -m scalene run --cli --reduced-profile --profile-all scripts/run_scalene_profile.py
