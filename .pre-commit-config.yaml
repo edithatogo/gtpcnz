@@ -1,22 +1,20 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.15.14
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339 # v0.17.8
     hooks:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
+  - repo: https://github.com/astral-sh/uv-pre-commit
+    rev: 9c045ec19dc98040ec6b39dc18b1939e9640187a # 0.14.0
+    hooks:
+      - id: uv-lock
 
   - repo: local
     hooks:
-      - id: basedpyright
-        name: basedpyright strict type gate
-        entry: basedpyright
-        language: system
-        pass_filenames: false
-        types_or: [python]
-      - id: mypy-strict
-        name: mypy strict compatibility gate
-        entry: mypy models/primarycare_model/contracts models/primarycare_model/validation/pandera_schemas.py
+      - id: ty
+        name: ty strict type gate
+        entry: uv run ty check
         language: system
         pass_filenames: false
         types_or: [python]
