@@ -55,7 +55,7 @@ jobs:
           manifest-path: hf-space/pyproject.toml
           run-install: false
 
-    - name: Refresh Pixi lockfile
+      - name: Refresh Pixi lockfile
         working-directory: hf-space
         shell: bash
         run: pixi lock && pixi install --locked
