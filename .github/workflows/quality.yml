@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v10.4.2
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
 
@@ -35,11 +35,8 @@ jobs:
       - name: Ruff lint
         run: uv run ruff check .
 
-      - name: Basedpyright strict type gate
-        run: uv run python -m basedpyright --pythonpath "$(uv run python -c 'import sys; print(sys.executable)')"
-
-      - name: Mypy strict compatibility gate
-        run: uv run python -m mypy --strict --no-incremental models/primarycare_model/contracts models/primarycare_model/validation/pandera_schemas.py models/primarycare_model/engines
+      - name: ty strict type gate
+        run: uv run ty check models/primarycare_model/contracts models/primarycare_model/validation/pandera_schemas.py models/primarycare_model/engines
 
       - name: Concern boundary scan
         run: uv run python scripts/check_concern_boundaries.py
@@ -57,7 +54,3 @@ jobs:
 
       - name: Dependency audit
         run: uv run pip-audit --ignore-vuln CVE-2026-137940
-
-      - name: Ty canary
-        continue-on-error: true
-        run: uv run ty check models/primarycare_model

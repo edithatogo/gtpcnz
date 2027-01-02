@@ -7,7 +7,7 @@ is not installed, the same column and bounds checks run locally.
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 
@@ -16,7 +16,8 @@ try:  # pragma: no cover - exercised only in environments with pandera.
     from pandera.typing import Series
 except ImportError:  # pragma: no cover - local fallback is the normal lean path.
     pa = None  # type: ignore[assignment]
-    Series = Any  # type: ignore[assignment, misc]
+    if not TYPE_CHECKING:
+        Series = Any
 
 
 REFERENCE_RESULT_COLUMNS = {
@@ -52,7 +53,7 @@ SCORE_COLUMNS = [
 if pa is not None:  # pragma: no cover
 
     class ReferenceResultSchema(pa.DataFrameModel):
-        class Config:
+        class Config:  # ty: ignore[incompatible-attribute-override]
             coerce = True
 
         scenario_id: Series[str]
