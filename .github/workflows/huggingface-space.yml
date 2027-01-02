@@ -53,6 +53,12 @@ jobs:
           pixi-version: v0.87.0
           cache: true
           manifest-path: hf-space/pyproject.toml
+          run-install: false
+
+  - name: Refresh Pixi lockfile
+    working-directory: hf-space
+    shell: bash
+    run: pixi lock && pixi install --locked
 
       - name: Validate Space app imports with Pixi
         working-directory: hf-space
